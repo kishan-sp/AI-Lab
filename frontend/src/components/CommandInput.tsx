@@ -5,6 +5,7 @@ import { Mic, MicOff, Send, Globe, Loader2 } from 'lucide-react';
 
 interface CommandInputProps {
   model: ModelDefinition;
+  activeColor?: 'yellow' | 'orange' | 'pink';
   isLoading: boolean;
   lastResult: PredictionResult | null;
   errorMessage: string | null;
@@ -13,6 +14,7 @@ interface CommandInputProps {
 
 export const CommandInput: React.FC<CommandInputProps> = ({
   model,
+  activeColor = 'yellow',
   isLoading,
   lastResult,
   errorMessage,
@@ -76,6 +78,27 @@ export const CommandInput: React.FC<CommandInputProps> = ({
     return 'No Action';
   };
 
+  const focusBorderClass =
+    activeColor === 'orange'
+      ? 'focus:border-cardOrange'
+      : activeColor === 'pink'
+      ? 'focus:border-cardPink'
+      : 'focus:border-cardYellow';
+
+  const outputAccentClass =
+    activeColor === 'orange'
+      ? 'text-cardOrange'
+      : activeColor === 'pink'
+      ? 'text-cardPink'
+      : 'text-cardYellow';
+
+  const runHoverClass =
+    activeColor === 'orange'
+      ? 'hover:bg-cardOrange'
+      : activeColor === 'pink'
+      ? 'hover:bg-cardPink'
+      : 'hover:bg-cardYellow';
+
   return (
     <div className="space-y-3 pt-1">
       <div className="flex items-center justify-between pb-1.5 border-b border-surfaceBorder">
@@ -109,7 +132,7 @@ export const CommandInput: React.FC<CommandInputProps> = ({
                 ? 'बोलो या लिखो (उदा: पंखा चालू करो)...'
                 : 'Type or speak a test prompt...'
             }
-            className="w-full bg-surface border border-surfaceBorder focus:border-cardYellow rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 outline-none transition-colors"
+            className={`w-full bg-surface border border-surfaceBorder ${focusBorderClass} rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 outline-none transition-colors`}
           />
         </div>
 
@@ -120,8 +143,8 @@ export const CommandInput: React.FC<CommandInputProps> = ({
             onClick={toggleMic}
             className={`p-2.5 rounded-xl border transition-all flex items-center justify-center ${
               isListening
-                ? 'bg-cardOrange border-cardOrange text-black animate-pulse'
-                : 'bg-surface border-surfaceBorder text-neutral-300 hover:border-neutral-600'
+                ? 'bg-cardOrange border-cardOrange text-black shadow-[0_0_14px_rgba(250,77,40,0.5)] animate-pulse'
+                : 'bg-surface border-surfaceBorder text-neutral-300 hover:border-neutral-500'
             }`}
             title={isListening ? 'Stop listening' : 'Start voice input'}
           >
@@ -137,7 +160,7 @@ export const CommandInput: React.FC<CommandInputProps> = ({
         <button
           type="submit"
           disabled={!inputPrompt.trim() || isLoading}
-          className="px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-200 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-sm transition-all flex items-center justify-center gap-1.5"
+          className={`px-5 py-2.5 rounded-xl bg-white ${runHoverClass} hover:text-black disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-sm transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95`}
         >
           {isLoading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -150,6 +173,19 @@ export const CommandInput: React.FC<CommandInputProps> = ({
         </button>
       </form>
 
+      {/* Active Voice Equalizer Indicator */}
+      {isListening && (
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cardOrange/15 border border-cardOrange/40 text-cardOrange text-xs font-semibold">
+          <div className="flex items-end gap-1 h-3.5">
+            <span className="w-1 bg-cardOrange rounded-full animate-bounce h-2" style={{ animationDelay: '0ms' }} />
+            <span className="w-1 bg-cardOrange rounded-full animate-bounce h-3.5" style={{ animationDelay: '150ms' }} />
+            <span className="w-1 bg-cardOrange rounded-full animate-bounce h-2.5" style={{ animationDelay: '300ms' }} />
+            <span className="w-1 bg-cardOrange rounded-full animate-bounce h-3" style={{ animationDelay: '75ms' }} />
+          </div>
+          <span className="text-[11px] font-mono tracking-wide uppercase">Listening ({locale})... Speak clearly</span>
+        </div>
+      )}
+
       {/* Speech error notification if microphone is blocked */}
       {speechError && (
         <div className="text-xs text-cardOrange font-medium">
@@ -157,7 +193,7 @@ export const CommandInput: React.FC<CommandInputProps> = ({
         </div>
       )}
 
-      {/* Sample Quick Prompts */}
+      {/* Sample Quick Prompts (Tactile Micro-lift Chips) */}
       {model.samplePrompts.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mr-1">
@@ -171,7 +207,7 @@ export const CommandInput: React.FC<CommandInputProps> = ({
                 setInputPrompt(prompt);
                 onSubmit(prompt);
               }}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-surface border border-surfaceBorder hover:border-neutral-600 text-neutral-300 transition-colors"
+              className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-surface border border-surfaceBorder hover:border-neutral-400 hover:text-white hover:-translate-y-0.5 active:translate-y-0 text-neutral-300 transition-all duration-150 shadow-sm cursor-pointer"
             >
               {prompt}
             </button>
@@ -192,7 +228,7 @@ export const CommandInput: React.FC<CommandInputProps> = ({
           <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400">
             Output:
           </span>
-          <span className="text-base font-bold text-cardYellow tracking-tight">
+          <span className={`text-base font-bold ${outputAccentClass} tracking-tight`}>
             {formatCommandOnly(lastResult)}
           </span>
         </div>

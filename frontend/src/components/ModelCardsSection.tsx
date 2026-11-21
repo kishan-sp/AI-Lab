@@ -95,7 +95,11 @@ export const ModelCardsSection: React.FC<ModelCardsSectionProps> = ({
             onClick={() => handleSelectIndex(idx)}
             className={`transition-all duration-200 rounded-full ${
               idx === currentIndex
-                ? 'w-6 h-1.5 bg-white'
+                ? m.color === 'orange'
+                  ? 'w-6 h-1.5 bg-cardOrange'
+                  : m.color === 'pink'
+                  ? 'w-6 h-1.5 bg-cardPink'
+                  : 'w-6 h-1.5 bg-cardYellow'
                 : 'w-1.5 h-1.5 bg-neutral-700 hover:bg-neutral-500'
             }`}
             title={`Slide to ${m.title}`}

@@ -78,7 +78,15 @@ export default function App() {
       {/* Top Bar */}
       <header className="border-b border-surfaceBorder px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-3.5 h-3.5 bg-cardYellow rounded-sm" />
+          <div
+            className={`w-3.5 h-3.5 rounded-sm transition-all duration-300 ${
+              activeModel.color === 'orange'
+                ? 'bg-cardOrange shadow-[0_0_12px_rgba(250,77,40,0.5)]'
+                : activeModel.color === 'pink'
+                ? 'bg-cardPink shadow-[0_0_12px_rgba(244,164,200,0.5)]'
+                : 'bg-cardYellow shadow-[0_0_12px_rgba(245,199,56,0.5)]'
+            }`}
+          />
           <h1 className="text-base font-bold tracking-tight text-white uppercase">
             Model Deck
           </h1>
@@ -131,6 +139,7 @@ export default function App() {
           <div className="p-4 rounded-2xl bg-surface border border-surfaceBorder">
             <CommandInput
               model={activeModel}
+              activeColor={activeModel.color}
               isLoading={isLoading}
               lastResult={lastResult}
               errorMessage={errorMessage}
