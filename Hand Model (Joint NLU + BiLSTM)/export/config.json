@@ -1,0 +1,10 @@
+{
+  "vocab_size": 118,
+  "num_intents": 3,
+  "num_tags": 4,
+  "embedding_dim": 128,
+  "hidden_dim": 128,
+  "num_layers": 2,
+  "dropout": 0.2,
+  "pad_idx": 0
+}
