@@ -4,7 +4,7 @@ System One Model for Indian use cases (v1: **English + Roman Hindi / Hinglish**)
 
 ## Architecture Overview
 
-- **Backbone:** `google/gemma-3-270m` (or `gemma-3-1b`) with `lm_head` removed (0% hallucination, 0% type errors).
+- **Backbone:** `unsloth/gemma-3-1b-it` (ungated text-only Gemma 3, 32K context) with `lm_head` removed (0% hallucination, 0% type errors).
 - **Input Budget:** Capped at **1K–2K tokens** (`KBMetadata` + rolling summary of older turns + last 6–10 turns + current query).
 - **Parallel Decision Heads:**
   1. `needs_rag` (**Noul**): binary boolean + calibrated probability.
@@ -33,7 +33,7 @@ System One Model for Indian use cases (v1: **English + Roman Hindi / Hinglish**)
 ### Step 3: Implement & Train Parallel-Head Gemma Model
 
 - **Q:** What backbone and training compute will we use?
-  - **A:** `gemma-3` backbone trained with LoRA on free **Colab T4 GPU** (code maintained locally).
+  - **A:** `unsloth/gemma-3-1b-it` backbone trained with 4-bit QLoRA on free **Colab T4 GPU** (code maintained locally).
 - **Q:** Which loss functions train calibrated probabilities?
   - **A:** **KL-Divergence** (learns teacher uncertainty) + **Brier Score** (penalizes overconfident wrong answers).
 

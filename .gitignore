@@ -82,4 +82,4 @@ desktop.ini
 !*.bin
 !*.onnx
 !*.json
-
+.env
