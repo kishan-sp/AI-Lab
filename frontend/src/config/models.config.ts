@@ -64,25 +64,23 @@ export const REGISTERED_MODELS: ModelDefinition[] = [
     ]
   },
   {
-    id: 'energy-optimizer-slm',
-    folderName: 'Energy Optimizer SLM',
+    id: 'indian-jev',
+    folderName: 'Indian Jev',
     tag: '03',
-    title: 'Power Grid Optimizer',
-    headline: 'Optimizer',
-    description: 'Policy model dynamically balancing thermal and motor appliance usage against peak tariffs.',
+    title: 'Indian Jev',
+    headline: 'Indian Jev',
+    description: 'Gemma 4 (4-bit NF4 + LoRA) RAG router & calibrated confidence classifier for Hinglish queries.',
     stat: {
-      value: '850K',
-      label: 'Parameters'
+      value: 'Gemma 4',
+      label: 'LoRA + NF4'
     },
     color: 'pink',
     defaultLocale: 'en-US',
-    endpoint: 'http://localhost:8000/api/predict',
+    endpoint: '',
     visualizer: 'text',
     illustrationType: 'hand-snap',
-    samplePrompts: [
-      'Optimize peak tariff load',
-      'Schedule geyser cut-off'
-    ]
+    downloadUrl: 'https://github.com/kishan-sp/AI-Lab',
+    samplePrompts: []
   }
 ];
 

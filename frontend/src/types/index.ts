@@ -20,6 +20,7 @@ export interface ModelDefinition {
   samplePrompts: string[];
   illustrationType: 'hand-card' | 'balloon' | 'hand-snap';
   imageUrl?: string;
+  downloadUrl?: string;
 }
 
 export type ApplianceKey = 'FAN' | 'LIGHT' | 'AC' | 'TV' | 'GEYSER' | 'COOLER' | 'BULB';

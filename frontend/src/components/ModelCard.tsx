@@ -1,6 +1,7 @@
 import React from 'react';
 import { ModelDefinition } from '../types';
 import { HandCardIllustration, BalloonIllustration, HandSnapIllustration } from './CardIllustrations';
+import { Download } from 'lucide-react';
 
 interface ModelCardProps {
   model: ModelDefinition;
@@ -77,8 +78,21 @@ export const ModelCard: React.FC<ModelCardProps> = ({ model, onSelect }) => {
               {model.stat.label}
             </div>
           </div>
-          {/* Punched hole matching card's rounded-3xl radius */}
-          <div className="w-11 h-11 rounded-3xl bg-canvas border border-black/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.75)]" />
+          {model.downloadUrl ? (
+            <a
+              href={model.downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-black text-white text-xs font-bold tracking-wide hover:bg-neutral-800 transition-colors shadow-sm"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download
+            </a>
+          ) : (
+            /* Punched hole matching card's rounded-3xl radius */
+            <div className="w-11 h-11 rounded-3xl bg-canvas border border-black/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.75)]" />
+          )}
         </div>
       </div>
     </div>

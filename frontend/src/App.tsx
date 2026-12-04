@@ -110,43 +110,45 @@ export default function App() {
         </div>
 
         {/* Right Column: Visualizer Deck + Testing Console */}
-        <div className="lg:col-span-8 xl:col-span-8 space-y-3">
-          {/* Active Model Visualizer */}
-          {activeModel.visualizer === 'appliances' ? (
+        {!activeModel.downloadUrl && (
+          <div className="lg:col-span-8 xl:col-span-8 space-y-3">
+            {/* Active Model Visualizer */}
+            {activeModel.visualizer === 'appliances' ? (
+              <div className="p-4 rounded-2xl bg-surface border border-surfaceBorder">
+                <AppliancesGrid
+                  appliances={appliances}
+                  recentlyTriggeredId={recentlyTriggeredId}
+                  onToggle={handleToggleAppliance}
+                  onResetAll={handleResetAllAppliances}
+                />
+              </div>
+            ) : (
+              <div className="p-6 rounded-2xl bg-surface border border-surfaceBorder space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-cardOrange" />
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                    {activeModel.title} Visualizer
+                  </h2>
+                </div>
+                <p className="text-xs text-neutral-400 leading-relaxed">
+                  Active visualizer slot for <strong>{activeModel.title}</strong>. This model will display sensor/telemetry streams once configured.
+                </p>
+              </div>
+            )}
+
+            {/* Text + Speech Inference Console */}
             <div className="p-4 rounded-2xl bg-surface border border-surfaceBorder">
-              <AppliancesGrid
-                appliances={appliances}
-                recentlyTriggeredId={recentlyTriggeredId}
-                onToggle={handleToggleAppliance}
-                onResetAll={handleResetAllAppliances}
+              <CommandInput
+                model={activeModel}
+                activeColor={activeModel.color}
+                isLoading={isLoading}
+                lastResult={lastResult}
+                errorMessage={errorMessage}
+                onSubmit={handleRunPrediction}
               />
             </div>
-          ) : (
-            <div className="p-6 rounded-2xl bg-surface border border-surfaceBorder space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-cardOrange" />
-                <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                  {activeModel.title} Visualizer
-                </h2>
-              </div>
-              <p className="text-xs text-neutral-400 leading-relaxed">
-                Active visualizer slot for <strong>{activeModel.title}</strong>. This model will display sensor/telemetry streams once configured.
-              </p>
-            </div>
-          )}
-
-          {/* Text + Speech Inference Console */}
-          <div className="p-4 rounded-2xl bg-surface border border-surfaceBorder">
-            <CommandInput
-              model={activeModel}
-              activeColor={activeModel.color}
-              isLoading={isLoading}
-              lastResult={lastResult}
-              errorMessage={errorMessage}
-              onSubmit={handleRunPrediction}
-            />
           </div>
-        </div>
+        )}
       </main>
     </div>
   );

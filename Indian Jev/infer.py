@@ -24,13 +24,19 @@ from train import move_heads_to_device
 class IndianJevRouter:
     """Single-pass System One router for RAG invocation."""
 
-    def __init__(self, ckpt_dir: Path, use_4bit: bool = False) -> None:
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    def __init__(self, ckpt_dir: Path, use_4bit: bool = False, int8_cpu: bool = False) -> None:
+        self.device = torch.device("cuda" if torch.cuda.is_available() and not int8_cpu else "cpu")
         self.model, model_id = load_trained_model(ckpt_dir, use_4bit=use_4bit)
         move_heads_to_device(self.model, self.device)
         if not use_4bit:
             self.model.backbone.to(self.device)
         self.model.eval()
+
+        if int8_cpu and not use_4bit:
+            self.model.backbone = self.model.backbone.merge_and_unload()
+            self.model = torch.ao.quantization.quantize_dynamic(
+                self.model, {torch.nn.Linear}, dtype=torch.qint8
+            )
 
         self.tokenizer = AutoTokenizer.from_pretrained(model_id)
         if self.tokenizer.pad_token is None:
@@ -73,9 +79,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run Indian Jev RAG gate inference.")
     parser.add_argument("--ckpt-dir", type=Path, default=Path("checkpoints/indian_jev"))
     parser.add_argument("--use-4bit", action="store_true", help="Use 4-bit on GPU")
+    parser.add_argument("--int8", action="store_true", help="Quantize to INT8 in RAM for CPU")
     args = parser.parse_args()
 
-    router = IndianJevRouter(args.ckpt_dir, use_4bit=args.use_4bit)
+    router = IndianJevRouter(args.ckpt_dir, use_4bit=args.use_4bit, int8_cpu=args.int8)
     sample = RAGGateInput(
         kb_metadata=KBMetadata(
             kb_name="FinPay India Support",
