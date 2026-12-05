@@ -76,6 +76,51 @@ SCENARIO_SEEDS: List[Dict[str, Any]] = [
         ),
         "style": "English + Hinglish mix",
     },
+    {
+        "kb": KBMetadata(
+            kb_name="DevRepo Codebase & Architecture",
+            description="Python/TypeScript source files, model architectures, config schemas, training scripts, and API routes.",
+            domains=["codebase", "python", "architecture", "ml"],
+            has_docs=True,
+        ),
+        "style": "Mixed English and Roman Hindi (Hinglish) developer chat",
+    },
+    {
+        "kb": KBMetadata(
+            kb_name="CloudPulse SaaS API Docs",
+            description="API keys, webhook signatures, rate limits, SDK error codes, and billing tiers.",
+            domains=["saas", "api", "webhooks"],
+            has_docs=True,
+        ),
+        "style": "English + Hinglish mix",
+    },
+    {
+        "kb": KBMetadata(
+            kb_name="ArogyaCare Clinic & Lab Docs",
+            description="Lab test fasting rules, report timelines, doctor slot timings, and cashless insurance panels.",
+            domains=["healthcare", "diagnostics", "insurance"],
+            has_docs=True,
+        ),
+        "style": "Hinglish (Roman Hindi + English)",
+    },
+    {
+        "kb": KBMetadata(
+            kb_name="LearnBharat EdTech Portal",
+            description="Course syllabus, batch schedules, scholarship eligibility, and fee refund rules.",
+            domains=["education", "courses", "admissions"],
+            has_docs=True,
+        ),
+        "style": "Hinglish (Roman Hindi + English)",
+    },
+    {
+        "kb": KBMetadata(
+            kb_name="LegalDesk India Contracts",
+            description="Standard NDA clauses, vendor SLA penalties, notice periods, and compliance checklists.",
+            domains=["legal", "contracts", "compliance"],
+            has_docs=True,
+        ),
+        "style": "English with Indian legal/business context",
+    },
 ]
 
 TARGET_BUCKETS: List[str] = [
@@ -225,16 +270,30 @@ def request_sample(
 
 
 def write_splits(records: List[Dict[str, Any]], out_dir: Path, seed: int = 42) -> None:
-    """Split records 80/10/10 into train, cal_val, and test JSONL files."""
-    random.Random(seed).shuffle(records)
-    n = len(records)
-    n_train = int(n * 0.8)
-    n_val = int(n * 0.1)
+    """Stratified 80/10/10 split by query_type into train, cal_val, and test JSONL files."""
+    rng = random.Random(seed)
+    buckets: Dict[str, List[Dict[str, Any]]] = {}
+    for rec in records:
+        qtype = rec["label"]["query_type"]["value"]
+        buckets.setdefault(qtype, []).append(rec)
+
+    train_rows, val_rows, test_rows = [], [], []
+    for rows in buckets.values():
+        rng.shuffle(rows)
+        n = len(rows)
+        n_train = int(n * 0.8)
+        n_val = int(n * 0.1)
+        train_rows.extend(rows[:n_train])
+        val_rows.extend(rows[n_train : n_train + n_val])
+        test_rows.extend(rows[n_train + n_val :])
+
+    for rows in (train_rows, val_rows, test_rows):
+        rng.shuffle(rows)
 
     splits = {
-        "train.jsonl": records[:n_train],
-        "cal_val.jsonl": records[n_train : n_train + n_val],
-        "test.jsonl": records[n_train + n_val :],
+        "train.jsonl": train_rows,
+        "cal_val.jsonl": val_rows,
+        "test.jsonl": test_rows,
     }
     for filename, rows in splits.items():
         path = out_dir / filename
